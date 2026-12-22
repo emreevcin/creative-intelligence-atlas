@@ -1,0 +1,44 @@
+# Local credentials and settings
+.env*
+*.pem
+*.key
+*.p12
+*credentials*
+*service-account*
+.idea/
+.vscode/
+.DS_Store
+
+# Interpreter and analysis
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# Inputs, generated files and models
+data/
+demo/
+exports/
+output/
+*.db*
+*.sqlite*
+*.csv
+*.jsonl
+*.log
+*.zip
+*.npy
+*.npz
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.mp4
+*.webm
