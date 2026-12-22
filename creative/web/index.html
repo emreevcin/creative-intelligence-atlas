@@ -17,9 +17,11 @@
     <div class="filters">
       <select id="studio" aria-label="Studio"><option value="">All studios</option></select>
       <select id="format" aria-label="Format"><option value="">All formats</option><option>Still</option><option>Motion</option></select>
+      <select id="motif" aria-label="Motif" hidden><option value="">All motifs</option></select>
       <button id="reset">Reset</button>
     </div>
   </div>
+  <div class="muted">%%NOTE%%</div>
   <div id="summary" aria-live="polite"></div>
   <section id="families" aria-label="Filter by visual group"></section>
   <details id="projection" hidden>
@@ -38,7 +40,7 @@
 </main>
 <dialog id="detail" aria-labelledby="title">
   <form method="dialog"><button aria-label="Close details">Close ×</button></form>
-  <h2 id="title"></h2><div id="frames"></div><p id="history"></p>
+  <h2 id="title"></h2><div id="frames"></div><p id="tags"></p><p id="history"></p>
 </dialog>
 <script type="application/json" id="data">%%DATA%%</script>
 <script>%%atlas.js%%</script>

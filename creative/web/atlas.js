@@ -82,7 +82,12 @@ function poster(items) {
       "muted",
     ),
   );
+  if (first.motif)
+    button.append(node("div", [first.motif, first.palette].join(" · ")));
   button.onclick = () => {
+    get("tags").textContent = first.motif
+      ? [first.source, first.motif, first.palette, first.movement].join(" · ")
+      : "";
     get("title").textContent = first.studio + " / " + first.representative;
     get("frames").replaceChildren(
       ...frames.map((src, i) => image(src, "Frame " + (i + 1))),
@@ -144,7 +149,7 @@ function drawProjection(designs, posters) {
 
 function render() {
   const filtered = rows.filter((row) =>
-    ["format", "studio"].every(
+    ["format", "studio", "motif"].every(
       (key) => !get(key).value || get(key).value === row[key],
     ),
   );
@@ -175,12 +180,19 @@ function render() {
   drawProjection(designs, posters);
 }
 
+if (rows[0].motif) {
+  get("motif").hidden = false;
+  for (const name of by(rows, "motif").keys())
+    get("motif").add(new Option(name, name));
+}
 for (const name of by(rows, "studio").keys())
   get("studio").add(new Option(name, name));
-for (const key of ["studio", "format", "order"]) get(key).onchange = render;
+for (const key of ["studio", "format", "motif", "order"])
+  get(key).onchange = render;
 get("reset").onclick = () => {
   active = null;
-  for (const key of ["studio", "format", "order"]) get(key).selectedIndex = 0;
+  for (const key of ["studio", "format", "motif", "order"])
+    get(key).selectedIndex = 0;
   render();
 };
 get("export").onclick = () => {

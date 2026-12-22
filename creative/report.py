@@ -34,6 +34,7 @@ def render(
     frames: dict[str, tuple[bytes, ...]],
     side: int,
     *,
+    tags: dict[str, dict[str, str]] | None = None,
     coordinates: dict[str, list[float]] | None = None,
 ) -> str:
     payload = {
@@ -59,6 +60,19 @@ def render(
             "to four-way k-means clustering."
         )
         badge = "Synthetic study"
+    if tags is not None:
+        for row in payload["rows"]:
+            row.update(tags[row["representative"]])
+        preview = all(t["source"] == "Reference" for t in tags.values())
+        note = (
+            "Reference labels from the synthetic generator. No model predictions."
+            if preview
+            else "Gemini classifications may be inaccurate. Pending designs have no prediction."
+        )
+        method += " " + note
+    else:
+        note = ""
+    template = template.replace("%%NOTE%%", note)
     template = template.replace("%%BADGE%%", badge).replace("%%METHOD%%", method)
     for filename in ("style.css", "atlas.js"):
         template = template.replace(

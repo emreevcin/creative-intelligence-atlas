@@ -11,10 +11,15 @@ The report embeds synthetic frames and 2D coordinates. It omits the encoder
 weights and full feature vectors. Share reviewed Git files or a generated HTML
 report. Keep the virtual environment and model cache local.
 
+The optional Gemini command sends only the generated poster frames, a task
+description and a constrained output schema to Google. The key travels in an
+authentication header. The preview and the downloadable report use reference
+tags and contain no credentials or live responses.
+
 Keep local inputs and generated reports outside version control. Review the complete
 file list, Git authors and commit messages before sharing a fork. A report embeds
 its source artwork. A different input source would require separate permission
 and a new review of both the report and the downloadable records.
 
-No open-source license has been selected. Confirm redistribution rights and
-choose a license before offering this project for reuse.
+This portfolio project has no open-source license. Contact the repository owner
+for permission to reuse the code or artwork.

@@ -1,8 +1,14 @@
-# Creative Intelligence Pipeline
+# Creative Atlas · Creative Intelligence Pipeline
 
 How often does a campaign reuse the same artwork? This offline study groups
 fictional ad placements by visual similarity, then lets you inspect the original
-frames behind each result.
+frames behind each result. The sample contains **81 placements, 24 designs and
+48 frames**. Compare a lightweight RGB baseline with DINO embeddings, UMAP and
+HDBSCAN. Optional Gemini classification adds visual tags independently of clustering.
+
+[Download the interactive report](https://github.com/emreevcin/creative-intelligence-atlas/releases/download/v0.1.0/creative-atlas.html)
+and open it locally in a browser. The report includes the DINO projection and
+reference tags supplied by the artwork generator. No account or installation is required.
 
 ![Creative Atlas showing four visual families from a synthetic campaign](docs/preview.png)
 
@@ -58,6 +64,39 @@ placements. This is a check on deliberately distinct illustrations. UMAP can
 distort density and group assignments can change with inputs, versions or
 parameters. The projection requires at least six designs. Motion examples
 contain three generated frames without audio or temporal modeling.
+
+## Optional Gemini classification
+
+Run the offline preview first. It uses reference tags defined for the generated
+artwork and makes zero requests.
+
+```sh
+python3 -m creative --classify preview
+```
+
+Open **demo/preview.html**, filter by motif and inspect the palette and movement
+fields. To use [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite)
+instead, supply GEMINI_API_KEY through your environment. The following command
+sends data to Google and may incur charges. It permits one new request.
+
+```sh
+python3 -m creative --classify gemini --max-calls 1
+```
+
+The [original prompt and schema](creative/gemini.py) describe contour, ink family
+and movement. Each request contains a single generated PNG or three ordered
+frames. The classifier checks all inputs against the generated collection first.
+Only validated enum values are saved under demo/.classifications. The cache key
+covers the model, instructions, schema and images. No automatic retries occur.
+
+Open **demo/gemini.html** to review predictions. Partial runs mark remaining
+designs as Pending. Rerun with a cap from 1 to 24 to continue. The source column
+in the CSV distinguishes predictions, reference labels and pending designs.
+Add **--ml** for the DINO report with classification. Its output is
+**demo/ml-preview.html** or **demo/ml-gemini.html**.
+
+The automated tests use simulated Gemini responses. No live model performance
+is claimed.
 
 ## Baseline results you can reproduce
 
