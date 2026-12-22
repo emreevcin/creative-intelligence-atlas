@@ -34,8 +34,13 @@ function pair(left, right) {
   return line;
 }
 
+function nameOf(id) {
+  return id === -1 ? "Unassigned" : "Family " + String(id).padStart(2, "0");
+}
+
 function family(id, items, total) {
   const tile = node("button", undefined, "tile");
+  tile.dataset.group = id;
   tile.setAttribute("aria-pressed", String(id === active));
   const caption = node("div", undefined, "caption");
   const percent = (100 * items.length) / total;
@@ -45,10 +50,7 @@ function family(id, items, total) {
   track.append(fill);
   const designs = by(items, "representative").size;
   caption.append(
-    pair(
-      node("strong", "Family 0" + id),
-      node("span", Math.round(percent) + "%"),
-    ),
+    pair(node("strong", nameOf(id)), node("span", Math.round(percent) + "%")),
     track,
     node(
       "div",
@@ -60,7 +62,9 @@ function family(id, items, total) {
   tile.onclick = () => {
     active = active === id ? null : id;
     render();
-    get("families").children[id - 1].focus({ preventScroll: true });
+    get("families")
+      .querySelector(`[data-group="${id}"]`)
+      ?.focus({ preventScroll: true });
   };
   return tile;
 }
@@ -84,8 +88,7 @@ function poster(items) {
       ...frames.map((src, i) => image(src, "Frame " + (i + 1))),
     );
     get("history").textContent =
-      "Family 0" +
-      first.group +
+      nameOf(first.group) +
       " · Weeks starting " +
       items
         .map((item) => item.week)
@@ -94,6 +97,49 @@ function poster(items) {
     get("detail").showModal();
   };
   return button;
+}
+
+function drawProjection(designs, posters) {
+  if (rows[0].umap_x === undefined) return;
+  get("projection").hidden = false;
+  const extent = (key) => {
+    const values = rows.map((row) => row[key]);
+    const min = Math.min(...values);
+    const span = Math.max(...values) - min;
+    return (value) => (span ? (value - min) / span : 0.5);
+  };
+  const x = extent("umap_x"),
+    y = extent("umap_y");
+  // Reserve positions for all designs so filtering never moves surviving points.
+  const width = get("projection").clientWidth;
+  const slots = [];
+  for (let top = 18; top <= 402; top += 32) {
+    for (let left = 18; left <= width - 18; left += 32)
+      slots.push({ left, top });
+  }
+  const positions = new Map();
+  for (const [key, [row]] of by(rows, "representative")) {
+    const distance = (slot) =>
+      Math.hypot(
+        slot.left - (42 + (width - 84) * x(row.umap_x)),
+        slot.top - (42 + 336 * (1 - y(row.umap_y))),
+      );
+    slots.sort((a, b) => distance(a) - distance(b));
+    positions.set(key, slots.shift());
+  }
+  get("map").replaceChildren(
+    ...designs.map(([row], i) => {
+      const dot = node("button", row.group === -1 ? "–" : row.group, "point");
+      dot.title = row.representative + " · " + nameOf(row.group);
+      dot.setAttribute("aria-label", dot.title);
+      dot.style.left = positions.get(row.representative).left + "px";
+      dot.style.top = positions.get(row.representative).top + "px";
+      dot.style.background =
+        row.group === -1 ? "#555" : "hsl(" + row.group * 97 + " 58% 29%)";
+      dot.onclick = () => posters[i].click();
+      return dot;
+    }),
+  );
 }
 
 function render() {
@@ -106,6 +152,7 @@ function render() {
   get("families").replaceChildren(
     ...families.map(([id, items]) => family(id, items, filtered.length)),
   );
+  if (!families.some(([id]) => id === active)) active = null;
   selection = active
     ? filtered.filter((row) => row.group === active)
     : filtered;
@@ -121,11 +168,11 @@ function render() {
     " placements across " +
     by(filtered, "representative").size +
     " designs. Select a family to explore its posters.";
-  get("heading").textContent = active
-    ? "Family 0" + active
-    : "Creative library";
+  get("heading").textContent = active ? nameOf(active) : "Creative library";
   get("count").textContent = designs.length + " designs";
-  get("gallery").replaceChildren(...designs.map(poster));
+  const posters = designs.map(poster);
+  get("gallery").replaceChildren(...posters);
+  drawProjection(designs, posters);
 }
 
 for (const name of by(rows, "studio").keys())
@@ -153,3 +200,5 @@ get("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 render();
+
+if (rows[0].umap_x !== undefined) window.addEventListener("resize", render);

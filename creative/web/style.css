@@ -281,3 +281,24 @@ form {
     font-size: 22px;
   }
 }
+#map {
+  position: relative;
+  height: 420px;
+  background: radial-gradient(#cad0c4 1px, transparent 1px) 0 0/16px 16px;
+}
+.point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: 11px;
+}
+.point:hover,
+.point:focus {
+  z-index: 2;
+  outline: 2px solid var(--ink);
+}

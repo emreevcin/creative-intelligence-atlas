@@ -42,3 +42,11 @@ output/
 *.joblib
 *.mp4
 *.webm
+
+# Local inference only
+models/
+.cache/
+*.safetensors
+*.onnx
+*.bin
+*.ckpt

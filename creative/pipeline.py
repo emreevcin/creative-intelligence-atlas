@@ -18,9 +18,23 @@ class Placement:
     group: int
 
 
-def analyze(
-    art: Iterable[Artwork], side: int, groups: int = 4, radius: float = 0.06
-) -> tuple[list[Placement], dict[str, tuple[bytes, ...]]]:
+@dataclass
+class Sample:
+    records: dict[str, tuple[str, str, str]]
+    canonical: dict[str, str]
+    originals: dict[str, tuple[bytes, ...]]
+    features: dict[str, tuple[float, ...]]
+
+    def assign(self, labels: dict[str, int]) -> list[Placement]:
+        if labels.keys() != self.originals.keys():
+            raise ValueError("Each representative needs exactly one label")
+        return [
+            Placement(key, *info, self.canonical[key], labels[self.canonical[key]])
+            for key, info in self.records.items()
+        ]
+
+
+def prepare(art: Iterable[Artwork], side: int, radius: float = 0.06) -> Sample:
     records = {}
     vectors = {}
     frames = {}
@@ -38,9 +52,12 @@ def analyze(
 
     canonical = deduplicate(vectors, radius)
     originals = {key: frames[key] for key, root in canonical.items() if key == root}
-    labels = cluster({key: vectors[key] for key in originals}, groups)
-    rows = [
-        Placement(key, *info, canonical[key], labels[canonical[key]] + 1)
-        for key, info in records.items()
-    ]
-    return rows, originals
+    return Sample(records, canonical, originals, {key: vectors[key] for key in originals})
+
+
+def analyze(
+    art: Iterable[Artwork], side: int, groups: int = 4, radius: float = 0.06
+) -> tuple[list[Placement], dict[str, tuple[bytes, ...]]]:
+    sample = prepare(art, side, radius)
+    labels = cluster(sample.features, groups)
+    return sample.assign({key: label + 1 for key, label in labels.items()}), sample.originals

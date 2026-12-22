@@ -29,12 +29,37 @@ def png(rgb: bytes, side: int) -> str:
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
-def render(rows: list[Placement], frames: dict[str, tuple[bytes, ...]], side: int) -> str:
+def render(
+    rows: list[Placement],
+    frames: dict[str, tuple[bytes, ...]],
+    side: int,
+    *,
+    coordinates: dict[str, list[float]] | None = None,
+) -> str:
     payload = {
         "rows": [asdict(row) for row in rows],
         "art": {key: [png(frame, side) for frame in seq] for key, seq in frames.items()},
     }
     template = (WEB / "index.html").read_text(encoding="utf8")
+    if coordinates is not None:
+        for row in payload["rows"]:
+            row["umap_x"], row["umap_y"] = coordinates[row["representative"]]
+        method = (
+            "RGB deduplication selects representatives. DINO ViT-B/8 encodes each frame. "
+            "Unit-normalized frame vectors are averaged and normalized again. UMAP projects "
+            "these vectors to two dimensions and HDBSCAN groups nearby designs. "
+            "Unassigned designs have group -1. Axes have no physical units."
+        )
+        badge = "Synthetic · DINO / UMAP / HDBSCAN"
+    else:
+        method = (
+            "Each square is divided into 16 cells. Average red, green and blue values "
+            "form a 48-number description. Motion samples average three frames. Nearby "
+            "descriptions are linked, and each connected set contributes one example "
+            "to four-way k-means clustering."
+        )
+        badge = "Synthetic study"
+    template = template.replace("%%BADGE%%", badge).replace("%%METHOD%%", method)
     for filename in ("style.css", "atlas.js"):
         template = template.replace(
             "%%" + filename + "%%", (WEB / filename).read_text(encoding="utf8")

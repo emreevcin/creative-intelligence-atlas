@@ -22,7 +22,44 @@ Try **Studio B** and **Motion**, then select **Family 01**. Open its poster to
 compare three frames. Download the filtered CSV to check the five placements
 that share that design. Reset restores the complete study.
 
-## Results you can reproduce
+## Optional DINO study
+
+The second report uses the same synthetic placements and RGB duplicate groups.
+Use Python 3.11 for the tested setup. From the repository root, with
+[uv](https://docs.astral.sh/uv/) installed, run the following commands.
+
+```sh
+uv venv --python 3.11 .venv
+uv pip install -r pyproject.toml --extra ml
+.venv/bin/python -m creative --download-model
+.venv/bin/python -m creative --ml
+```
+
+Installation and initial model setup require network access on a fresh machine.
+Skip the download step when the pinned checkpoint is cached. The ML command
+uses local files only and writes **demo/ml.html**. The report opens offline.
+The default **demo/index.html** remains independent of these packages.
+
+The ML report uses [DINO ViT-B/8](https://huggingface.co/facebook/dino-vitb8)
+with the revision fixed in [creative/ml.py](creative/ml.py). The CPU encoder
+produces one unit-length 768-dimensional CLS vector for each of 48 frames.
+We average the vectors for each design and normalize again. UMAP uses cosine
+distance, five neighbors, minimum distance 0.1 and seed 42. Scikit-learn
+HDBSCAN clusters the resulting 2D coordinates with a minimum cluster size of
+three and two minimum samples. It determines the number of families.
+
+Expand **UMAP projection** and select a marker to inspect its frames. Nearby
+markers are separated on screen. CSV fields `umap_x` and `umap_y` retain the
+computed coordinates. Group -1 means unassigned. These rows remain in exports.
+Family numbers are local to each run and should not be compared across methods.
+
+The tested sample produced four groups of six designs with no unassigned
+placements. This is a check on deliberately distinct illustrations. UMAP can
+distort density and group assignments can change with inputs, versions or
+parameters. The projection requires at least six designs. Motion examples
+contain three generated frames without audio or temporal modeling.
+
+## Baseline results you can reproduce
 
 | Measurement | Synthetic sample |
 | --- | ---: |
@@ -37,7 +74,7 @@ that share that design. Reset restores the complete study.
 The generator deliberately repeats designs. These counts describe one constructed
 sample and cannot establish accuracy or savings on real campaigns.
 
-## How it works
+## How the baseline works
 
 1. [Generate artwork](creative/studio.py). Draw square RGB images from geometric
    rules. A still has one frame. A motion study has three sampled frames.
@@ -61,6 +98,12 @@ sample and cannot establish accuracy or savings on real campaigns.
 
 ```sh
 python3 -m unittest discover -s tests -v
+```
+
+With the ML dependencies and checkpoint available, also run the real encoder test.
+
+```sh
+HF_HUB_OFFLINE=1 RUN_ML_TESTS=1 .venv/bin/python -m unittest discover -s tests -v
 ```
 
 Tests cover feature pooling, multi-frame input, chained duplicates, invalid
