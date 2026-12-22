@@ -20,7 +20,6 @@ class Payload(HTMLParser):
     def handle_endtag(self, tag):
         self.inline = False
 
-
     def handle_data(self, data):
         if self.inline:
             self.payload = json.loads(data)
