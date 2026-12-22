@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Creative Atlas · Campaign study</title>
+<style>%%style.css%%</style>
+<header><div class="wrap bar">
+  <b><span class="mark" aria-hidden="true">✳</span> Creative Atlas</b>
+  <span class="sample">Synthetic study</span>
+  <button id="export">Download CSV ↓</button>
+</div></header>
+<main class="wrap">
+  <div class="bar intro">
+    <div><div class="label">Campaign study &nbsp; / &nbsp; Mar – Apr 2025</div>
+    <h1>Visual families</h1></div>
+    <div class="filters">
+      <select id="studio" aria-label="Studio"><option value="">All studios</option></select>
+      <select id="format" aria-label="Format"><option value="">All formats</option><option>Still</option><option>Motion</option></select>
+      <button id="reset">Reset</button>
+    </div>
+  </div>
+  <div id="summary" aria-live="polite"></div>
+  <section id="families" aria-label="Filter by visual group"></section>
+  <div class="bar lower"><h2 id="heading">Creative library</h2>
+    <span id="count"></span>
+    <select id="order" aria-label="Sort creatives"><option>Most used</option><option>First seen</option></select>
+  </div>
+  <section id="gallery" aria-label="Representative artwork"></section>
+  <details><summary>How are families calculated?</summary>
+  <p>Each square is divided into 16 cells. Average red, green and blue values form a 48-number description. Motion samples average three frames. Nearby descriptions are linked, and each connected set contributes one example to four-way k-means clustering.</p>
+  <p>The counts include every placement, even repeats. Filters keep the original family assignments. Open a poster to inspect its placement history and frames. The CSV contains all placements in the current selection.</p></details>
+</main>
+<dialog id="detail" aria-labelledby="title">
+  <form method="dialog"><button aria-label="Close details">Close ×</button></form>
+  <h2 id="title"></h2><div id="frames"></div><p id="history"></p>
+</dialog>
+<script type="application/json" id="data">%%DATA%%</script>
+<script>%%atlas.js%%</script>
+</html>
