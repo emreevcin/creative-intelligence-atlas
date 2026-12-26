@@ -1,0 +1,5 @@
+*
+!creative/
+**/__pycache__/
+**/*.pyc
+**/.env*

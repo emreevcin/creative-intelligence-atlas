@@ -1,16 +1,33 @@
-# Creative Atlas · Creative Intelligence Pipeline
+# Creative Atlas · visual ad analysis
 
-How often does a campaign reuse the same artwork? This offline study groups
-fictional ad placements by visual similarity, then lets you inspect the original
-frames behind each result. The sample contains **81 placements, 24 designs and
-48 frames**. Compare a lightweight RGB baseline with DINO embeddings, UMAP and
-HDBSCAN. Optional Gemini classification adds visual tags independently of clustering.
+[![CI](https://github.com/emreevcin/creative-intelligence-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/emreevcin/creative-intelligence-atlas/actions/workflows/ci.yml)
+
+Explore how **81 synthetic placements reuse 24 designs across 48 frames**. The offline pipeline generates artwork, groups near-duplicates, clusters representative designs and exports a self-contained HTML report with a filterable CSV.
+
+| Path | Implementation | Requirements |
+| --- | --- | --- |
+| Baseline | Pooled RGB features and distance-based grouping | Python standard library |
+| Visual embeddings | DINO ViT-B/8 → UMAP → HDBSCAN | Optional ML packages and cached weights |
+| Tagging | Schema-validated Gemini responses independent of clustering | Explicit opt-in, API key and call limit |
 
 [Download the interactive report](https://github.com/emreevcin/creative-intelligence-atlas/releases/download/v0.1.0/creative-atlas.html)
 and open it locally in a browser. The report includes the DINO projection and
 reference tags supplied by the artwork generator. No account or installation is required.
 
 ![Creative Atlas showing four visual families from a synthetic campaign](docs/preview.png)
+
+## Docker · offline CPU demo
+
+The slim image runs the dependency-free baseline. From the repository root:
+
+```sh
+docker build -t creative-atlas .
+mkdir -p demo
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -v "$PWD/demo:/app/demo" creative-atlas
+```
+
+Open `demo/index.html`. For DINO or live tags, use the optional local workflows below.
 
 ## Run the demo
 
